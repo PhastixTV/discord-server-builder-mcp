@@ -66,8 +66,22 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main_sync(argv: list[str] | None = None) -> None:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "mcp-server":
+        try:
+            from .mcp_server import run
+
+            run(token_env=args.token_env)
+            raise SystemExit(0)
+        except KeyboardInterrupt:
+            raise SystemExit(130)
+        except RuntimeError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            raise SystemExit(2)
+
     try:
-        raise SystemExit(asyncio.run(main(argv)))
+        raise SystemExit(asyncio.run(main_with_args(args, parser=parser)))
     except KeyboardInterrupt:
         raise SystemExit(130)
 
@@ -75,6 +89,10 @@ def main_sync(argv: list[str] | None = None) -> None:
 async def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    return await main_with_args(args, parser=parser)
+
+
+async def main_with_args(args, *, parser: argparse.ArgumentParser) -> int:
     if args.version:
         from . import __version__
 
@@ -97,11 +115,6 @@ async def main(argv: list[str] | None = None) -> int:
             return await _apply_command(args)
         if args.command == "rollback":
             return await _rollback_command(args)
-        if args.command == "mcp-server":
-            from .mcp_server import run
-
-            run(token_env=args.token_env)
-            return 0
     except BlueprintLoadError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
