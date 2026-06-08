@@ -1,0 +1,62 @@
+version: 1
+guild:
+  name: Example Community
+  description: Safe starter layout for a public community server.
+safety:
+  delete_unknown_channels: false
+  delete_unknown_roles: false
+  allow_admin_roles: false
+  allow_privileged_permissions: false
+roles:
+  - name: Member
+    color: "#57F287"
+    permissions:
+      - view_channel
+      - send_messages
+      - read_message_history
+      - connect
+      - speak
+    hoist: false
+    mentionable: false
+  - name: Event Ping
+    color: "#FEE75C"
+    permissions: []
+    hoist: false
+    mentionable: true
+categories:
+  - name: Welcome
+    overwrites:
+      - target: "@everyone"
+        allow:
+          - view_channel
+        deny:
+          - send_messages
+    channels:
+      - name: rules
+        type: text
+        topic: Community rules and moderation expectations.
+      - name: announcements
+        type: text
+        topic: Official updates.
+  - name: Community
+    channels:
+      - name: general
+        type: text
+        topic: Main community chat.
+      - name: introductions
+        type: text
+        topic: Say hello and share what you are building.
+      - name: resources
+        type: forum
+        topic: Guides, links and reusable references.
+      - name: lounge
+        type: voice
+        user_limit: 25
+  - name: Projects
+    channels:
+      - name: showcase
+        type: forum
+        topic: Share finished work and get feedback.
+      - name: help
+        type: text
+        topic: Ask focused questions and post context.

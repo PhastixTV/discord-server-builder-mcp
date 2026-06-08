@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "guild": {
+    "name": "Example Product Team",
+    "description": "Workspace layout for a small delivery team."
+  },
+  "safety": {
+    "delete_unknown_channels": false,
+    "delete_unknown_roles": false,
+    "allow_admin_roles": false,
+    "allow_privileged_permissions": true
+  },
+  "roles": [
+    {
+      "name": "Lead",
+      "color": "#5865F2",
+      "permissions": [
+        "view_channel",
+        "send_messages",
+        "read_message_history",
+        "connect",
+        "speak",
+        "manage_messages"
+      ],
+      "hoist": true,
+      "mentionable": false
+    },
+    {
+      "name": "Contributor",
+      "color": "#57F287",
+      "permissions": [
+        "view_channel",
+        "send_messages",
+        "read_message_history",
+        "connect",
+        "speak"
+      ],
+      "hoist": false,
+      "mentionable": false
+    }
+  ],
+  "categories": [
+    {
+      "name": "Operations",
+      "channels": [
+        {
+          "name": "announcements",
+          "type": "text",
+          "topic": "Decision log and release notices.",
+          "overwrites": [
+            {
+              "target": "@everyone",
+              "allow": ["view_channel"],
+              "deny": ["send_messages"]
+            },
+            {
+              "target": "Lead",
+              "allow": ["send_messages"],
+              "deny": []
+            }
+          ]
+        },
+        {
+          "name": "standup",
+          "type": "text",
+          "topic": "Daily async updates."
+        }
+      ]
+    },
+    {
+      "name": "Delivery",
+      "channels": [
+        {
+          "name": "planning",
+          "type": "text",
+          "topic": "Scope, milestones and current priorities."
+        },
+        {
+          "name": "reviews",
+          "type": "forum",
+          "topic": "Review requests and implementation notes."
+        },
+        {
+          "name": "meeting-room",
+          "type": "voice",
+          "user_limit": 10
+        }
+      ]
+    }
+  ]
+}

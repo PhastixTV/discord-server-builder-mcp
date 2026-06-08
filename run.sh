@@ -1,3 +1,3 @@
 #!/bin/bash
 source venv/bin/activate
-python main.py
+python -m discord_builder "$@"

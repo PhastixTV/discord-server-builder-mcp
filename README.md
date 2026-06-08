@@ -1,118 +1,165 @@
-# Discord Architect Bot
+# Discord Server Builder MCP
 
-An advanced Discord bot that designs and builds server structures based on natural language descriptions, powered by multiple AI providers.
+Safe, self-hosted Discord server builder for AI coding agents. The project no longer runs a Discord AI bot or calls OpenAI, Claude, Gemini, Groq or OpenRouter. Agents create or edit JSON/YAML blueprints; this tool validates them, shows a preview/diff, writes backups and applies changes only after explicit confirmation.
 
-## What It Does
+## What This Tool Does
 
-Discord Architect Bot takes your plain English descriptions and transforms them into complete Discord server layouts. Instead of manually creating dozens of channels, categories, and roles, you simply describe what you want and let the bot handle the technical work.
+- Validates Discord server blueprints before any Discord API call.
+- Previews create/update/delete operations as a dry run.
+- Applies roles, categories, channels and permission overwrites after confirmation.
+- Writes a backup before every apply and supports rollback from backups.
+- Blocks Administrator roles and privileged permissions unless explicitly allowed.
+- Blocks deletion unless both the blueprint and command line explicitly allow it.
+- Exposes a CLI and an optional MCP server for Codex, Claude Code or other agents.
 
-The bot uses state-of-the-art language models (Google Gemini, Groq, and OpenRouter) to understand your vision and translate it into a functional server structure. It applies thoughtful styling with custom fonts, kaomojis, and emojis to give your server personality while maintaining clean organization.
-
-## Key Features
-
-**Natural Language Processing** - Describe your ideal server in plain English. Something like "A chill gaming server with a retro vibe" is all you need.
-
-**Intelligent Design System** - The bot doesn't just copy templates. It generates unique layouts based on your specific requirements, complete with appropriate permissions and role hierarchies.
-
-**Smart Updates** - When modifying an existing server, the bot intelligently updates what needs changing without destroying your existing setup (unless you specifically request a clean slate).
-
-**Multi-Provider Fallback** - Built-in redundancy across three AI providers means the bot keeps working even if one service experiences downtime or rate limits.
-
-**Backup and Restore** - Save snapshots of your server configuration and restore them whenever needed.
-
-**Style Customization** - Choose from different aesthetic approaches: Standard, Minimal, Professional, or Aesthetic, each with its own design philosophy.
-
-## Getting Started
-
-### What You'll Need
-
-- Python 3.9 or higher
-- A Discord bot token with Administrator permissions
-- API keys for at least one of these services:
-  - Google Gemini (recommended as primary)
-  - Groq (good backup option)
-  - OpenRouter (tertiary fallback)
-
-### Installation Steps
-
-First, clone this repository to your local machine:
+## Install
 
 ```bash
-git clone https://github.com/yourusername/discord-architect-bot.git
-cd discord-architect-bot
-```
-
-Install the required Python packages:
-
-```bash
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the root directory and add your credentials:
-
-```env
-DISCORD_TOKEN=your_discord_bot_token
-DISCORD_APP_ID=your_app_id
-GROQ_API_KEY=your_groq_key
-GOOGLE_API_KEY=your_google_api_key
-OPENROUTER_API_KEY=your_openrouter_key
-```
-
-Run the bot:
+Create a Discord bot, invite it to the target server and grant only the permissions needed for the actions you plan to run. For live preview, export, backup and apply, set:
 
 ```bash
-./run.sh
+set DISCORD_BOT_TOKEN=your-discord-bot-token
 ```
 
-## How to Use
+Never commit `.env` files or real tokens. `.gitignore` excludes them by default.
 
-### Basic Workflow
+## Blueprint Workflow
 
-The typical flow involves three steps: generate a design, preview it, and then build it.
+1. Ask the agent to create or edit a blueprint in `examples/` or another local file.
+2. Validate it locally.
+3. Preview the plan against an empty state, a backup file or a live guild.
+4. Review the diff manually.
+5. Apply only with the exact confirmation string.
 
-1. Use `/architect` with a description to generate a server blueprint
-2. Use `/preview` to review what will be created
-3. Use `/build` to apply the changes to your server
+```bash
+python -m discord_builder validate examples/community-blueprint.yaml
+python -m discord_builder preview examples/community-blueprint.yaml
+python -m discord_builder preview examples/community-blueprint.yaml --guild-id 123456789012345678
+python -m discord_builder apply examples/community-blueprint.yaml --guild-id 123456789012345678 --confirm APPLY:123456789012345678
+```
 
-### Available Commands
+Deletion is always opt-in twice:
 
-**/architect [description] [style]**
-Generates a new server structure based on your description. The style parameter is optional and accepts: Standard, Minimal, Professional, or Aesthetic.
+```bash
+python -m discord_builder apply blueprint.yaml --guild-id 123456789012345678 --allow-delete --confirm APPLY:123456789012345678
+```
 
-Example: `/architect A community for indie game developers with separate spaces for different game engines`
+Administrator and privileged permissions are also opt-in:
 
-**/preview**
-Shows you the complete blueprint that was generated, including all categories, channels, and roles that will be created.
+```bash
+python -m discord_builder apply team-blueprint.json --guild-id 123456789012345678 --allow-privileged --confirm APPLY:123456789012345678
+```
 
-**/modify [changes]**
-Request adjustments to the current blueprint without starting over.
+## Commands
 
-Example: `/modify Add a music bot channel and remove the memes category`
+```bash
+python -m discord_builder validate <blueprint>
+python -m discord_builder preview <blueprint> [--state backup.json] [--guild-id GUILD_ID] [--json]
+python -m discord_builder export --guild-id GUILD_ID --out current.json
+python -m discord_builder backup --guild-id GUILD_ID --out-dir backups
+python -m discord_builder apply <blueprint> --guild-id GUILD_ID --confirm APPLY:GUILD_ID
+python -m discord_builder rollback <backup.json> --guild-id GUILD_ID --allow-delete --confirm ROLLBACK:GUILD_ID
+python -m discord_builder mcp-server
+```
 
-**/build**
-Applies the current blueprint to your Discord server. This actually creates the channels, categories, and roles.
+## Blueprint Format
 
-**/backup [name]**
-Creates a snapshot of your current server structure that you can restore later.
+Blueprints are JSON or YAML objects:
 
-**/clean_slate**
-Warning: This command deletes all existing channels and roles to give you a completely fresh start. Use with caution.
+```yaml
+version: 1
+safety:
+  delete_unknown_channels: false
+  delete_unknown_roles: false
+  allow_admin_roles: false
+  allow_privileged_permissions: false
+roles:
+  - name: Member
+    color: "#57F287"
+    permissions: [view_channel, send_messages, read_message_history]
+categories:
+  - name: Community
+    overwrites:
+      - target: "@everyone"
+        allow: [view_channel]
+        deny: []
+    channels:
+      - name: general
+        type: text
+        topic: Main chat
+```
 
-**/ping**
-Quick health check that shows the bot's response time.
+Supported channel types are `text`, `voice`, `forum` and `stage`. Text and forum channel names must be lowercase and use only letters, numbers, hyphens or underscores.
 
-**/info**
-Displays information about the bot, including version and active AI provider.
+## Safety Model
 
-**/help**
-Lists all available commands with brief descriptions.
+The tool assumes an AI agent may make mistakes. Because of that:
 
-## Contributing
+- `preview` is read-only and is the normal agent planning step.
+- `apply` requires `--confirm APPLY:<guild-id>`.
+- `rollback` requires `--confirm ROLLBACK:<guild-id>` and `--allow-delete`.
+- Unknown channels/roles are never deleted unless the blueprint sets `delete_unknown_*: true` and the command includes `--allow-delete`.
+- `administrator` is rejected unless the blueprint sets `allow_admin_roles: true` and the command includes `--allow-admin`.
+- Management/moderation permissions such as `manage_roles`, `manage_channels`, `ban_members`, `kick_members`, `manage_messages` and `mention_everyone` require `allow_privileged_permissions: true` plus `--allow-privileged`.
+- A backup is written before every apply.
 
-Contributions are welcome and appreciated. If you'd like to improve the bot, feel free to fork the repository and submit a pull request. Whether it's bug fixes, new features, or documentation improvements, all contributions help make this project better.
+## MCP Usage
 
-## A Few Notes
+Run the MCP server over stdio:
 
-This bot requires administrator permissions to function properly since it needs to create and manage channels, categories, and roles. Always test new configurations in a development server before applying them to your main community.
+```bash
+python -m discord_builder mcp-server
+```
 
-The AI-generated designs are creative starting points, but you'll likely want to refine them based on your community's specific needs. The `/modify` command makes this iterative process straightforward.
+Example MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "discord-server-builder": {
+      "command": "python",
+      "args": ["-m", "discord_builder", "mcp-server"],
+      "env": {
+        "DISCORD_BOT_TOKEN": "your-discord-bot-token",
+        "DISCORD_BUILDER_ENABLE_APPLY": "0"
+      }
+    }
+  }
+}
+```
+
+MCP apply is disabled unless `DISCORD_BUILDER_ENABLE_APPLY=1`. Even then, the MCP tool requires the exact confirmation string `APPLY:<guild-id>`.
+
+Recommended agent instruction:
+
+> Create or update blueprint files only. Always run validation and preview first. Do not call apply until the human has reviewed the diff and provided the exact confirmation string.
+
+## Backups And Rollback
+
+Create a backup:
+
+```bash
+python -m discord_builder backup --guild-id 123456789012345678
+```
+
+Rollback from a backup:
+
+```bash
+python -m discord_builder rollback backups/123456789012345678-20260608T120000Z.json --guild-id 123456789012345678 --allow-delete --confirm ROLLBACK:123456789012345678
+```
+
+Rollback applies the backup as the desired state and can delete resources created after the backup, so it always requires `--allow-delete`.
+
+## Development
+
+Run local checks:
+
+```bash
+python -m unittest discover -s tests
+python -m compileall discord_builder tests
+```

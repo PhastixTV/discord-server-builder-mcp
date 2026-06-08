@@ -2,12 +2,25 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
 venv/
+.venv/
 .env
+.env.*
+!.env.example
 
 # Discord
 architect.db
 backups/
+.discord-builder/
+*.db
+*.sqlite
+*.sqlite3
 
 # IDE
 .vscode/
