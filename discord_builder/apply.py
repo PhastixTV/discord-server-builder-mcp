@@ -82,11 +82,13 @@ async def apply_blueprint_to_guild(
         category = categories_by_name[category_spec["name"]]
         for channel_spec in category_spec.get("channels", []):
             desired_channel_names.add(channel_spec["name"])
-            await _upsert_channel(guild, roles_by_name, channels_by_name, channel_spec, category)
+            channel = await _upsert_channel(guild, roles_by_name, channels_by_name, channel_spec, category)
+            channels_by_name[channel_spec["name"]] = channel
 
     for channel_spec in blueprint.get("top_level_channels", []) or []:
         desired_channel_names.add(channel_spec["name"])
-        await _upsert_channel(guild, roles_by_name, channels_by_name, channel_spec, None)
+        channel = await _upsert_channel(guild, roles_by_name, channels_by_name, channel_spec, None)
+        channels_by_name[channel_spec["name"]] = channel
 
     if safety.get("delete_unknown_channels") and allow_delete:
         if progress:
@@ -142,7 +144,7 @@ async def _upsert_channel(guild, roles_by_name, channels_by_name, channel_spec, 
     if channel_type == "text":
         return await guild.create_text_channel(name=channel_spec["name"], **common)
     if channel_type == "forum":
-        return await guild.create_forum_channel(name=channel_spec["name"], **common)
+        return await guild.create_forum(name=channel_spec["name"], **common)
     if channel_type == "stage":
         return await guild.create_stage_channel(
             name=channel_spec["name"],
