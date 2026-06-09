@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "discord-server-builder": {
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "python",
+        "-m",
+        "discord_builder",
+        "mcp-server"
+      ],
+      "environment": {
+        "DISCORD_BOT_TOKEN": "replace-with-your-discord-bot-token",
+        "DISCORD_BUILDER_ENABLE_APPLY": "0"
+      },
+      "timeout": 300000
+    }
+  }
+}

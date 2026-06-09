@@ -1,0 +1,39 @@
+name: Branch policy
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  validate-branch-flow:
+    name: Validate branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate pull request source and target
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "base=${BASE_REF}"
+          echo "head=${HEAD_REF}"
+
+          if [ "${BASE_REF}" = "dev" ]; then
+            case "${HEAD_REF}" in
+              feat/*) exit 0 ;;
+              *)
+                echo "Pull requests into dev must come from feat/... branches."
+                exit 1
+                ;;
+            esac
+          fi
+
+          if [ "${BASE_REF}" = "main" ]; then
+            if [ "${HEAD_REF}" = "dev" ]; then
+              exit 0
+            fi
+
+            echo "Pull requests into main must come from dev."
+            exit 1
+          fi
