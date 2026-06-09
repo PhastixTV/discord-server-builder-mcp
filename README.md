@@ -133,11 +133,15 @@ Example MCP configuration:
 }
 ```
 
-MCP apply is disabled unless `DISCORD_BUILDER_ENABLE_APPLY=1`. Even then, the MCP tool requires the exact confirmation string `APPLY:<guild-id>`.
+MCP mutations are disabled unless `DISCORD_BUILDER_ENABLE_APPLY=1`. Even then, every mutating MCP tool requires the exact confirmation string `APPLY:<guild-id>`.
+
+The MCP server also exposes direct admin tools for live guild inspection and controlled changes. Read-only tools include channel/category listing, guild features, system channel settings, welcome screen, onboarding, forum tags, role members, backup listing and backup-vs-live diffs. Mutating tools cover categories, channel moves/renames, voice settings, role edits/positioning, permission overwrites, forum channels/tags, guild settings, welcome screen and onboarding. Category deletion and overwrite-replacement tools also require `allow_delete=true`.
+
+Pass `guild_id` as a string in MCP calls to avoid JSON precision issues with Discord snowflakes.
 
 Recommended agent instruction:
 
-> Create or update blueprint files only. Always run validation and preview first. Do not call apply until the human has reviewed the diff and provided the exact confirmation string.
+> Prefer validation and preview before changes. Do not call mutating MCP tools until the human has reviewed the planned change and provided the exact confirmation string.
 
 ## Backups And Rollback
 
