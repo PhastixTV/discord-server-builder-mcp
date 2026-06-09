@@ -647,6 +647,8 @@ async def _with_guild(
     token_env: str,
     callback: Callable[[Any], dict[str, Any] | Awaitable[dict[str, Any]]],
 ) -> dict[str, Any]:
+    # A fresh session per call keeps MCP tools stateless; the bot client lifecycle
+    # is short-lived by design rather than being held open between requests.
     from .discord_api import DiscordSession
 
     try:

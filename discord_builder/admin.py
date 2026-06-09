@@ -36,7 +36,7 @@ def error_response(error: str, **values: Any) -> dict[str, Any]:
 
 
 def unsupported_response(reason: str, **values: Any) -> dict[str, Any]:
-    return error_response(reason, api_supported=False, reason=reason, **values)
+    return error_response(reason, api_supported=False, **values)
 
 
 def exception_response(exc: Exception) -> dict[str, Any]:
@@ -256,9 +256,6 @@ async def delete_category_in_guild(
     backup_writer: BackupWriter = write_backup,
     snapshotter: Snapshotter = serialize_guild,
 ) -> dict[str, Any]:
-    blocked = require_delete_allowed(allow_delete)
-    if blocked:
-        return blocked
     try:
         category = resolve_category(guild, category_ref)
         backup = write_pre_mutation_backup(
@@ -618,9 +615,6 @@ async def sync_channel_to_category_in_guild(
     backup_writer: BackupWriter = write_backup,
     snapshotter: Snapshotter = serialize_guild,
 ) -> dict[str, Any]:
-    blocked = require_delete_allowed(allow_delete)
-    if blocked:
-        return blocked
     try:
         channel = resolve_channel(guild, channel_ref)
         payload: dict[str, Any] = {"sync_permissions": True, "reason": ADMIN_REASON}
@@ -652,9 +646,6 @@ async def copy_channel_overwrites_in_guild(
     backup_writer: BackupWriter = write_backup,
     snapshotter: Snapshotter = serialize_guild,
 ) -> dict[str, Any]:
-    blocked = require_delete_allowed(allow_delete)
-    if blocked:
-        return blocked
     try:
         source = resolve_channel(guild, source_channel_ref, include_categories=True)
         target = resolve_channel(guild, target_channel_ref, include_categories=True)
@@ -742,8 +733,9 @@ async def set_forum_tags_in_guild(
             snapshotter=snapshotter,
         )
         updated = await forum.edit(available_tags=tag_objects, reason=ADMIN_REASON)
-        forum = updated or forum
-        return ok(backup=backup, forum=channel_summary(forum), tags=[serialize_forum_tag(tag) for tag in getattr(forum, "available_tags", tag_objects)])
+        result_forum = updated or forum
+        result_tags = getattr(result_forum, "available_tags", None)
+        return ok(backup=backup, forum=channel_summary(result_forum), tags=[serialize_forum_tag(tag) for tag in (result_tags if result_tags is not None else tag_objects)])
     except Exception as exc:
         return exception_response(exc)
 
@@ -1213,18 +1205,19 @@ def channel_summary(channel) -> dict[str, Any] | None:
 
 
 def channel_type(channel) -> str:
-    name = channel.__class__.__name__
-    if name == "CategoryChannel":
+    import discord
+
+    if isinstance(channel, discord.CategoryChannel):
         return "category"
-    if name == "VoiceChannel":
+    if isinstance(channel, discord.VoiceChannel):
         return "voice"
-    if name == "StageChannel":
+    if isinstance(channel, discord.StageChannel):
         return "stage"
-    if name == "ForumChannel":
+    if isinstance(channel, discord.ForumChannel):
         return "forum"
-    if name == "TextChannel":
+    if isinstance(channel, discord.TextChannel):
         return "text"
-    return name.lower()
+    return channel.__class__.__name__.lower()
 
 
 def serialized_channel_document(guild, channel) -> dict[str, Any]:
@@ -1308,16 +1301,20 @@ def _is_clear_ref(ref: str) -> bool:
 
 
 def _is_category(channel) -> bool:
-    return channel.__class__.__name__ == "CategoryChannel"
+    import discord
+    return isinstance(channel, discord.CategoryChannel)
 
 
 def _is_voice_channel(channel) -> bool:
-    return channel.__class__.__name__ == "VoiceChannel"
+    import discord
+    return isinstance(channel, discord.VoiceChannel)
 
 
 def _is_forum_channel(channel) -> bool:
-    return channel.__class__.__name__ == "ForumChannel"
+    import discord
+    return isinstance(channel, discord.ForumChannel)
 
 
 def _is_text_channel(channel) -> bool:
-    return channel.__class__.__name__ == "TextChannel"
+    import discord
+    return isinstance(channel, discord.TextChannel)
