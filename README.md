@@ -163,3 +163,5 @@ Run local checks:
 python -m unittest discover -s tests
 python -m compileall discord_builder tests
 ```
+
+Development uses a protected `main` -> `dev` -> `feat/...` branch strategy. Start feature work from `dev`, open feature pull requests back into `dev`, and release from `dev` into `main`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the exact workflow and GitHub protection setup.

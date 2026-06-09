@@ -21,11 +21,14 @@ backups/
 *.db
 *.sqlite
 *.sqlite3
+my-server-cleanup-*
+examples/my-server.yaml
 
 # IDE
 .vscode/
 .idea/
 .codex/
+opencode.json
 
 # OS
 .DS_Store

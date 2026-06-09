@@ -8,7 +8,7 @@
     "delete_unknown_channels": false,
     "delete_unknown_roles": false,
     "allow_admin_roles": false,
-    "allow_privileged_permissions": true
+    "allow_privileged_permissions": false
   },
   "roles": [
     {
@@ -19,8 +19,7 @@
         "send_messages",
         "read_message_history",
         "connect",
-        "speak",
-        "manage_messages"
+        "speak"
       ],
       "hoist": true,
       "mentionable": false
