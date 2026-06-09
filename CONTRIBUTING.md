@@ -48,7 +48,7 @@ Run this once with a GitHub account that has admin permissions on the repository
 pwsh ./scripts/configure-branch-protection.ps1 -Repository PhastixTV/discord-server-builder-mcp
 ```
 
-The script protects `main` and `dev`, requires pull requests before merging, blocks force pushes and deletions, and requires the branch policy workflow check.
+The script protects `main` and `dev`, requires pull requests before merging, blocks force pushes and deletions, and requires the branch policy workflow check. It is configured for solo maintainers: reviews are optional, but direct pushes to protected branches are still blocked.
 
 If the workflow file is not merged to `dev` and `main` yet, run the setup first without required status checks:
 
